@@ -1,0 +1,40 @@
+{% extends "events/base.html" %}
+{% block title %}Track Booking | Dokip Events{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <h1 class="h2 font-weight-bold mb-2">Track Your Booking</h1>
+      <p class="text-muted mb-4">Enter your Dokip booking reference code and the email or phone number used when submitting your quote.</p>
+
+      <form method="get" class="card card-body shadow-sm mb-4">
+        <div class="form-group">
+          <label for="{{ form.reference_code.id_for_label }}">Booking Reference</label>
+          {{ form.reference_code }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.contact_query.id_for_label }}">Email or Phone Number</label>
+          {{ form.contact_query }}
+        </div>
+        <button type="submit" class="btn btn-primary">Look Up Status</button>
+      </form>
+
+      {% if booking %}
+        <div class="card shadow-sm">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <strong>{{ booking.reference_code }} — {{ booking.event_title }}</strong>
+            <span class="badge badge-primary">{{ booking.get_status_display }}</span>
+          </div>
+          <div class="card-body small">
+            <p class="mb-1"><strong>Event Date:</strong> {{ booking.event_date }} ({{ booking.location }})</p>
+            <p class="mb-1"><strong>Guests:</strong> {{ booking.guest_count }}</p>
+            <p class="mb-1"><strong>Estimated Total:</strong> {{ booking.estimated_total }}</p>
+            <p class="mb-3"><strong>Suggested Deposit (30%):</strong> {{ booking.deposit_due }}</p>
+            <a href="{% url 'booking_detail' reference_code=booking.reference_code %}" class="btn btn-sm btn-outline-primary">View Full Breakdown & Payment</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

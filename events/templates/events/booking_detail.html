@@ -1,0 +1,92 @@
+{% extends "events/base.html" %}
+
+{% block title %}Booking {{ booking.reference_code }} | Dokip Events{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge badge-info mb-1">{{ booking.get_status_display }}</span>
+      <h1 class="h2 font-weight-bold mb-0">{{ booking.event_title }}</h1>
+      <p class="text-muted small mb-0">Reference Code: <strong>{{ booking.reference_code }}</strong></p>
+    </div>
+    <a href="{% url 'quote_builder' %}" class="btn btn-outline-primary">Create Another Quote</a>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-7 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white font-weight-bold">Event & Client Overview</div>
+        <div class="card-body">
+          <dl class="row mb-0 small">
+            <dt class="col-sm-4">Client</dt>
+            <dd class="col-sm-8">{{ booking.client_name }} ({{ booking.client_email }} | {{ booking.client_phone }})</dd>
+
+            <dt class="col-sm-4">Category</dt>
+            <dd class="col-sm-8">{{ booking.category|default:"General / Custom Event" }}</dd>
+
+            <dt class="col-sm-4">Planning Tier</dt>
+            <dd class="col-sm-8">{{ booking.planning_tier.name|default:"Custom / Unassigned" }}</dd>
+
+            <dt class="col-sm-4">Event Date</dt>
+            <dd class="col-sm-8">{{ booking.event_date }}{% if booking.event_end_date %} to {{ booking.event_end_date }}{% endif %}</dd>
+
+            <dt class="col-sm-4">Location / Venue</dt>
+            <dd class="col-sm-8">{{ booking.location }}</dd>
+
+            <dt class="col-sm-4">Estimated Guests</dt>
+            <dd class="col-sm-8">{{ booking.guest_count }}</dd>
+
+            {% if booking.notes %}
+              <dt class="col-sm-4">Brief & Notes</dt>
+              <dd class="col-sm-8">{{ booking.notes|linebreaksbr }}</dd>
+            {% endif %}
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white font-weight-bold">Quote Breakdown & Deposit</div>
+        <div class="card-body">
+          {% if addon_items %}
+            <h6 class="small font-weight-bold text-uppercase text-muted">Selected Add-Ons</h6>
+            <ul class="list-group list-group-flush mb-3 small">
+              {% for item in addon_items %}
+                <li class="list-group-item d-flex justify-content-between px-0">
+                  <span>{{ item.addon.name }}</span>
+                  <strong>{{ item.subtotal }}</strong>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          <div class="d-flex justify-content-between mb-2">
+            <span>Estimated Total</span>
+            <strong>{{ booking.estimated_total }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-3 text-primary">
+            <span>Suggested Deposit (30%)</span>
+            <strong>{{ booking.deposit_due }}</strong>
+          </div>
+
+          <form method="post" action="{% url 'pay' %}" class="border-top pt-3">
+            {% csrf_token %}
+            <input type="hidden" name="reference_code" value="{{ booking.reference_code }}">
+            <div class="form-group">
+              <label class="small font-weight-bold" for="mpesa-phone">M-Pesa Phone Number</label>
+              <input id="mpesa-phone" type="text" name="phone" class="form-control" value="{{ booking.client_phone }}" required>
+            </div>
+            <div class="form-group">
+              <label class="small font-weight-bold" for="mpesa-amount">Amount to Pay</label>
+              <input id="mpesa-amount" type="number" name="amount" class="form-control" value="{{ booking.deposit_due|floatformat:0 }}" min="1" required>
+            </div>
+            <button type="submit" class="btn btn-success btn-block">Pay via M-Pesa STK Push</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

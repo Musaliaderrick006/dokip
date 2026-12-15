@@ -1,0 +1,207 @@
+{% extends "events/base.html" %}
+
+{% block title %}Quote Builder | Dokip Events{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="mb-4">
+    <h1 class="h2 font-weight-bold">Event Package & Quote Builder</h1>
+    <p class="text-muted">Select your event type, planning tier, guest count, and optional add-ons to estimate your budget and get a booking reference.</p>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-lg-8">
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">1. Event & Venue Details</div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="{{ form.event_title.id_for_label }}">Event Title</label>
+              {{ form.event_title }}
+              {% if form.event_title.errors %}<div class="text-danger small">{{ form.event_title.errors }}</div>{% endif %}
+            </div>
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="{{ form.category.id_for_label }}">Event Category</label>
+                {{ form.category }}
+                {% if form.category.errors %}<div class="text-danger small">{{ form.category.errors }}</div>{% endif %}
+              </div>
+              <div class="form-group col-md-6">
+                <label for="{{ form.planning_tier.id_for_label }}">Planning Tier</label>
+                {{ form.planning_tier }}
+                {% if form.planning_tier.errors %}<div class="text-danger small">{{ form.planning_tier.errors }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-md-4">
+                <label for="{{ form.event_date.id_for_label }}">Event Date</label>
+                {{ form.event_date }}
+                {% if form.event_date.errors %}<div class="text-danger small">{{ form.event_date.errors }}</div>{% endif %}
+              </div>
+              <div class="form-group col-md-4">
+                <label for="{{ form.event_end_date.id_for_label }}">End Date (Optional)</label>
+                {{ form.event_end_date }}
+                {% if form.event_end_date.errors %}<div class="text-danger small">{{ form.event_end_date.errors }}</div>{% endif %}
+              </div>
+              <div class="form-group col-md-4">
+                <label for="{{ form.guest_count.id_for_label }}">Estimated Guests</label>
+                {{ form.guest_count }}
+                {% if form.guest_count.errors %}<div class="text-danger small">{{ form.guest_count.errors }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-md-8">
+                <label for="{{ form.location.id_for_label }}">Location / Venue</label>
+                {{ form.location }}
+                {% if form.location.errors %}<div class="text-danger small">{{ form.location.errors }}</div>{% endif %}
+              </div>
+              <div class="form-group col-md-4">
+                <label for="{{ form.custom_budget.id_for_label }}">Target Budget (Optional)</label>
+                {{ form.custom_budget }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">2. Optional Service Add-Ons</div>
+          <div class="card-body">
+            <div class="row">
+              {% for checkbox in form.addons %}
+                <div class="col-md-6 mb-2">
+                  <div class="custom-control custom-checkbox">
+                    {{ checkbox.tag }}
+                    <label class="custom-control-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">3. Contact & Notes</div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group col-md-4">
+                <label for="{{ form.client_name.id_for_label }}">Full Name</label>
+                {{ form.client_name }}
+                {% if form.client_name.errors %}<div class="text-danger small">{{ form.client_name.errors }}</div>{% endif %}
+              </div>
+              <div class="form-group col-md-4">
+                <label for="{{ form.client_email.id_for_label }}">Email</label>
+                {{ form.client_email }}
+                {% if form.client_email.errors %}<div class="text-danger small">{{ form.client_email.errors }}</div>{% endif %}
+              </div>
+              <div class="form-group col-md-4">
+                <label for="{{ form.client_phone.id_for_label }}">Phone (M-Pesa / Call)</label>
+                {{ form.client_phone }}
+                {% if form.client_phone.errors %}<div class="text-danger small">{{ form.client_phone.errors }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="form-group mb-0">
+              <label for="{{ form.notes.id_for_label }}">Event Brief & Special Requirements</label>
+              {{ form.notes }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card shadow-sm sticky-top" style="top: 84px;">
+          <div class="card-header bg-primary text-white font-weight-bold">Live Quote Estimate</div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between small mb-2">
+              <span>Category Starting Fee</span>
+              <strong id="quote-category-cost">0.00</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-2">
+              <span>Planning Tier (<span id="quote-guest-label">50</span> guests)</span>
+              <strong id="quote-tier-cost">0.00</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-2">
+              <span>Selected Add-Ons</span>
+              <strong id="quote-addons-cost">0.00</strong>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+              <span class="font-weight-bold">Estimated Total</span>
+              <span class="h4 font-weight-bold text-primary mb-0" id="quote-total">0.00</span>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mb-3">
+              <span>Suggested 30% Deposit</span>
+              <strong id="quote-deposit">0.00</strong>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Save Quote & Get Reference</button>
+            <p class="small text-muted mt-2 mb-0">Final pricing is confirmed after reviewing your venue, date, and brief.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const pricing = {{ pricing_json|safe }};
+  const catMap = Object.fromEntries(pricing.categories.map(c => [String(c.id), c]));
+  const tierMap = Object.fromEntries(pricing.tiers.map(t => [String(t.id), t]));
+  const addonMap = Object.fromEntries(pricing.addons.map(a => [String(a.id), a]));
+
+  const catSelect = document.getElementById("id_category");
+  const tierSelect = document.getElementById("id_planning_tier");
+  const guestInput = document.getElementById("id_guest_count");
+  const addonBoxes = Array.from(document.querySelectorAll('input[name="addons"]'));
+
+  addonBoxes.forEach(box => box.classList.add("custom-control-input"));
+
+  function fmt(num) {
+    return Number(num || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function recalc() {
+    const guests = Math.max(parseInt(guestInput && guestInput.value ? guestInput.value : 0, 10) || 0, 0);
+    const cat = catSelect && catMap[catSelect.value] ? catMap[catSelect.value] : null;
+    const tier = tierSelect && tierMap[tierSelect.value] ? tierMap[tierSelect.value] : null;
+
+    const catCost = cat ? cat.starting_price : 0;
+    const tierCost = tier ? (tier.base_fee + tier.price_per_guest * guests) : 0;
+
+    let addonsCost = 0;
+    for (const box of addonBoxes) {
+      if (box.checked && addonMap[box.value]) {
+        const a = addonMap[box.value];
+        addonsCost += a.pricing_type === "per_guest" ? (a.rate * guests) : a.rate;
+      }
+    }
+
+    const total = catCost + tierCost + addonsCost;
+    const deposit = total * (pricing.deposit_ratio || 0.30);
+
+    document.getElementById("quote-guest-label").textContent = guests;
+    document.getElementById("quote-category-cost").textContent = fmt(catCost);
+    document.getElementById("quote-tier-cost").textContent = fmt(tierCost);
+    document.getElementById("quote-addons-cost").textContent = fmt(addonsCost);
+    document.getElementById("quote-total").textContent = fmt(total);
+    document.getElementById("quote-deposit").textContent = fmt(deposit);
+  }
+
+  [catSelect, tierSelect, guestInput].forEach(el => {
+    if (el) {
+      el.addEventListener("change", recalc);
+      el.addEventListener("input", recalc);
+    }
+  });
+  addonBoxes.forEach(box => box.addEventListener("change", recalc));
+
+  recalc();
+})();
+</script>
+{% endblock %}

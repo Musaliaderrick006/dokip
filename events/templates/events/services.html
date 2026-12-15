@@ -1,0 +1,63 @@
+{% extends "events/base.html" %}
+{% block title %}Services & Packages | Dokip Events{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="h2 font-weight-bold mb-2">Services, Tiers & Add-Ons</h1>
+  <p class="text-muted mb-5">Every event category can be paired with any planning tier and optional production add-ons.</p>
+
+  <h2 class="h4 mb-3">Event Categories</h2>
+  <div class="row mb-5">
+    {% for cat in categories %}
+      <div class="col-md-4 mb-3">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title"><i class="fa {{ cat.icon_class }} text-primary mr-2"></i>{{ cat.name }}</h5>
+            <p class="small text-muted">{{ cat.description }}</p>
+            <p class="small mb-3">Starting from: <strong>{{ cat.starting_price }}</strong></p>
+            <a href="{% url 'quote_builder' %}?category={{ cat.slug }}" class="btn btn-sm btn-outline-primary">Build Quote</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h2 class="h4 mb-3">Planning Tiers</h2>
+  <div class="row mb-5">
+    {% for tier in tiers %}
+      <div class="col-md-4 mb-3">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">{{ tier.name }}</h5>
+            <p class="small text-muted">{{ tier.summary }}</p>
+            <p class="font-weight-bold">{{ tier.base_fee }} base + {{ tier.price_per_guest }}/guest</p>
+            <ul class="list-unstyled small">
+              {% for line in tier.deliverable_list %}
+                <li><i class="fa fa-check text-success mr-1"></i> {{ line }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h2 class="h4 mb-3">Available Add-Ons</h2>
+  <div class="table-responsive">
+    <table class="table table-bordered bg-white">
+      <thead class="thead-light">
+        <tr><th>Service</th><th>Focus</th><th>Pricing</th><th>Rate</th></tr>
+      </thead>
+      <tbody>
+        {% for addon in addons %}
+          <tr>
+            <td><strong>{{ addon.name }}</strong></td>
+            <td>{{ addon.category_hint|default:"General" }}</td>
+            <td>{{ addon.get_pricing_type_display }}</td>
+            <td>{{ addon.rate }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
